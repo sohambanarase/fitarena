@@ -58,8 +58,11 @@ function blockReason(data) { return data?.promptFeedback?.blockReason || null; }
 // weaker fallback models often comply on the second, more explicit ask.
 async function askJSON(key, parts, maxTokens, validate, temp) {
   let lastReason = null;
+  const started = Date.now();
 
   for (let attempt = 0; attempt < 2; attempt++) {
+    // A second attempt doubles the wait. Only worth it if the first came back fast.
+    if (attempt === 1 && Date.now() - started > 8000) break;
     const tokens = attempt === 0 ? maxTokens : maxTokens * 2;
     const sendParts = attempt === 0 ? parts : parts.map((pt, i) =>
       i === 0 && pt.text
@@ -68,7 +71,8 @@ async function askJSON(key, parts, maxTokens, validate, temp) {
 
     const r = await ai(key, sendParts, tokens, temp);
     if (r.status === 429) return { busy: true };
-    if (!r.ok) { lastReason = "provider"; continue; }
+    // The chain in _ai.js already tried every provider; running it again only doubles the wait.
+    if (!r.ok) { lastReason = "provider"; break; }
 
     const data = await r.json();
     if (blockReason(data)) return { blocked: true };

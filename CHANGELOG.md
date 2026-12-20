@@ -4,6 +4,34 @@ Newest first. Each entry says what changed and whether a Supabase migration is n
 
 ---
 
+## v27 — AI speed fix
+
+**No migration, no new env vars.** Server only (`api/`).
+
+AI answers had become slow, sometimes very slow. Three causes:
+
+1. **The app picked the slowest Flash model.** Ranking was "newest Flash first", which chose
+   `gemini-3.8-flash`. Since late Nov 2026 developers have widely reported that model taking
+   13-59 s before answering, plus 503s and timeouts. It also can't switch thinking below "low".
+   Ranking is now "fastest first": models that can think at "minimal" (3.6 Flash, Flash-Lite)
+   lead, and 3.8 Flash is a fallback.
+2. **Thinking was never really off.** We sent `thinkingBudget: 0`, the Gemini 2 setting. On
+   Gemini 3 that is only a hint, and the model kept thinking. Each model now gets the right
+   setting: `thinkingLevel: "minimal"` where allowed, `"low"` otherwise, and `thinkingBudget: 0`
+   on 2.x. If a model rejects a setting, the app steps down and remembers what worked. It also
+   stopped sending temperature to Gemini 3, which ignores it.
+3. **Gemini calls had no time limit.** Vercel lets a function run 300 s, so a hung request
+   could make you wait minutes. Each model now gets 6.5 s (11 s with a photo), and all Gemini
+   tries together get 11 s (18 s). Then the chain moves on to Groq. A model that fails or is
+   slow is skipped for 10 minutes, so the next request doesn't wait on it again.
+
+Also: Gemini tries at most 2 models instead of 4, the Groq and OpenRouter limit dropped from
+20 s to 12 s, and meal estimates no longer re-run the whole provider chain after it already
+failed. `/api/ai-status` now shows which Gemini model is answering, how long each took, and
+what's benched.
+
+---
+
 ## v26 — Global Board: tap a name to see how they got their points
 
 **Database step:** run `supabase/migration_v17.sql`.

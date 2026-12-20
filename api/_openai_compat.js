@@ -10,7 +10,7 @@
 // data.candidates[0].content.parts[0].text, check r.status === 429 and call r.text() on
 // failures. Matching that contract means the fallback needed no changes to either caller.
 
-const REQUEST_TIMEOUT = 20000; // a hung provider must not eat the whole serverless budget
+const REQUEST_TIMEOUT = 12000; // a hung provider must not keep the user waiting
 
 // ---------- format translation ----------
 
