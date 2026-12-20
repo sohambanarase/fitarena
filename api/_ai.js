@@ -106,7 +106,7 @@ export async function generate(_legacyKey, { parts, temperature = 0.3, maxOutput
       url: "https://openrouter.ai/api/v1/chat/completions",
       models: openRouterModels(),
       // OpenRouter asks apps to identify themselves; it also improves free-tier standing.
-      headers: { "HTTP-Referer": "https://fitarena-crew.vercel.app", "X-Title": "FitArena" },
+      headers: { "HTTP-Referer": "https://fitarena-three.vercel.app", "X-Title": "FitArena" },
     },
   ];
 

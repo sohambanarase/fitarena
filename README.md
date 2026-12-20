@@ -6,7 +6,7 @@ eat, climb a shared leaderboard, and get encouraged or roasted by an AI coach.
 Installs to your phone home screen as a PWA. Runs entirely on free tiers, so hosting costs
 nothing.
 
-**Live:** [fitarena-crew.vercel.app](https://fitarena-crew.vercel.app)
+**Live:** [fitarena-three.vercel.app](https://fitarena-three.vercel.app)
 
 ---
 
